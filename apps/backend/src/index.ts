@@ -6,8 +6,8 @@ import { prisma } from "../prisma/db";
 import { createOAuthClient, getAuthUrl } from "./auth";
 import { getCourses, getCourseWorks, getSubmissions } from "./classroom";
 import type { ApiResponse, HealthCheck, User } from "shared";
-import path from "path"; // Tambahkan ini
-import fs from "fs"; // Tambahkan ini
+import path from "path";
+import fs from "fs";
 
 // 1. Fungsi Cek Browser Request
 const isBrowserRequest = (request: Request): boolean => {
@@ -24,10 +24,10 @@ const tokenStore = new Map<
 >();
 
 const app = new Elysia()
-  // 2. Modifikasi CORS (Ambil dari ENV)
+  // 2. Modifikasi CORS (Ambil dari ENV atau paksa ke localhost:5173)
   .use(
     cors({
-      origin: process.env.FRONTEND_URL,
+      origin: process.env.FRONTEND_URL || "http://localhost:5173",
       credentials: true,
     }),
   )
@@ -39,7 +39,7 @@ const app = new Elysia()
     const url = new URL(request.url);
     if (url.pathname.startsWith("/users")) {
       const origin = request.headers.get("origin");
-      const frontendUrl = process.env.FRONTEND_URL ?? "";
+      const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
 
       if (origin && origin === frontendUrl) return;
 
@@ -101,8 +101,10 @@ const app = new Elysia()
         session.sameSite = "none";
       }
 
-      // 4. Modifikasi Redirect (Ambil dari ENV)
-      return redirect(`${process.env.FRONTEND_URL}/classroom`);
+      // 4. Modifikasi Redirect (Ambil dari ENV atau paksa ke localhost:5173)
+      return redirect(
+        `${process.env.FRONTEND_URL || "http://localhost:5173"}/classroom`,
+      );
     },
   )
 
