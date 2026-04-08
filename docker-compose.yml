@@ -6,13 +6,15 @@ services:
       dockerfile: apps/backend/Dockerfile
     ports:
       - "3000:3000"
+    env_file:
+      - .env
     environment:
       - DATABASE_URL=file:./dev.db
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
       - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI}
       - SESSION_SECRET=${SESSION_SECRET}
-      - FRONTEND_URL=http://172.20.250.67:5173
+      - FRONTEND_URL=http://32.193.1.172:5173
       - TEST_URL=*
       - API_KEY=${API_KEY}
     restart: unless-stopped
